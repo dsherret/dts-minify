@@ -11,7 +11,7 @@ await build({
     description: "Minifier for TypeScript declaration files (.d.ts).",
     author: "David Sherret",
     license: "MIT",
-    repository: "git+https://github.com/dsherret/dts_minify.git",
+    repository: "git+https://github.com/dsherret/dts-minify.git",
   },
   shims: {
     deno: {

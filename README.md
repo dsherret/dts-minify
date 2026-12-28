@@ -76,7 +76,8 @@ Outputs:
 <!-- deno-fmt-ignore -->
 
 ```ts
-declare class MyClass{/**
+declare class MyClass{
+/**
  * Some description.
  */doSomething(value:number):number;}
 ```
