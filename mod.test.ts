@@ -1,4 +1,4 @@
-import { assertEquals } from "@std/assert";
+import { assertEquals, assertThrows } from "@std/assert";
 import { Project, ts } from "ts-morph";
 import { createMinifier, type MinifyOptions } from "./mod.ts";
 
@@ -363,4 +363,66 @@ Deno.test("should not emit leading newlines or break on shebang trivia", () => {
     "#!/usr/bin/env node\nexport const x: number;",
     "export const x:number;",
   );
+});
+
+Deno.test("should clear scanner text after minifying and support pre-TS-5.0 scanner getters", () => {
+  const setTextCalls: (string | undefined)[] = [];
+  let shouldThrow = false;
+  const wrappedTs = {
+    ScriptTarget: ts.ScriptTarget,
+    LanguageVariant: ts.LanguageVariant,
+    SyntaxKind: ts.SyntaxKind,
+    createScanner(
+      languageVersion: number,
+      skipTrivia: boolean,
+      languageVariant?: number,
+    ) {
+      const inner = ts.createScanner(
+        languageVersion,
+        skipTrivia,
+        languageVariant,
+      );
+      return {
+        scan: () => {
+          if (shouldThrow) {
+            throw new Error("scan failure");
+          }
+          return inner.scan();
+        },
+        setText: (
+          text: string | undefined,
+          start?: number,
+          length?: number,
+        ) => {
+          setTextCalls.push(text);
+          inner.setText(text, start, length);
+        },
+        hasPrecedingLineBreak: () => inner.hasPrecedingLineBreak(),
+        reScanTemplateToken: (isTaggedTemplate: boolean) =>
+          inner.reScanTemplateToken(isTaggedTemplate),
+        getStartPos: () => inner.getStartPos(),
+        getTokenPos: () => inner.getTokenPos(),
+        getTextPos: () => inner.getTextPos(),
+      };
+    },
+  };
+
+  const customMinifier = createMinifier(wrappedTs);
+  assertEquals(
+    customMinifier.minify("export type A = 1\u2028export type B = 2"),
+    "export type A=1\nexport type B=2",
+  );
+  assertEquals(setTextCalls, [
+    "export type A = 1\u2028export type B = 2",
+    undefined,
+  ]);
+
+  setTextCalls.length = 0;
+  shouldThrow = true;
+  assertThrows(
+    () => customMinifier.minify("export type C = 3;"),
+    Error,
+    "scan failure",
+  );
+  assertEquals(setTextCalls, ["export type C = 3;", undefined]);
 });
