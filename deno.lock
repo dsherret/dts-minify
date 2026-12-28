@@ -13,7 +13,8 @@
     "jsr:@std/path@~0.218.2": "0.218.2",
     "npm:@ts-morph/bootstrap@0.22": "0.22.0",
     "npm:code-block-writer@^13.0.1": "13.0.1",
-    "npm:ts-morph@22": "22.0.0"
+    "npm:ts-morph@22": "22.0.0",
+    "npm:typescript@5": "5.9.3"
   },
   "jsr": {
     "@deno/cache-dir@0.8.0": {
@@ -225,13 +226,18 @@
         "@ts-morph/common@0.23.0",
         "code-block-writer"
       ]
+    },
+    "typescript@5.9.3": {
+      "integrity": "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==",
+      "bin": true
     }
   },
   "workspace": {
     "dependencies": [
       "jsr:@deno/dnt@~0.41.1",
       "jsr:@std/assert@0.221",
-      "npm:ts-morph@22"
+      "npm:ts-morph@22",
+      "npm:typescript@5"
     ]
   }
 }
