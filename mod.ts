@@ -126,11 +126,11 @@ export function createMinifier(ts: any): Minifier {
             lastHadSeparatingNewLine &&
             lastSignificantToken != null &&
             !hasNewLineSinceLastSignificantToken &&
-            !wasLastWrittenNewLine() &&
             !cannotEndStatement(lastSignificantToken) &&
             !(lastSignificantToken === ts.SyntaxKind.CloseBraceToken &&
               lastClosedDeclarationBlock) &&
-            !cannotStartStatement(currentToken)
+            !cannotStartStatement(currentToken) &&
+            !wasLastWrittenNewLine()
           ) {
             result += "\n";
           }
@@ -201,9 +201,9 @@ export function createMinifier(ts: any): Minifier {
         !wasLastWrittenNewLine()
       ) {
         result += "\n";
-        lastHadSeparatingNewLine = false;
         hasNewLineSinceLastSignificantToken = true;
       }
+      lastHadSeparatingNewLine = false;
       const tokenText = scanner.getTokenText();
       if (lineBreakRegex.test(tokenText)) {
         hasNewLineSinceLastSignificantToken = true;
@@ -218,8 +218,8 @@ export function createMinifier(ts: any): Minifier {
       // ensure two tokens that would merge into a single token are separated by a space
       if (
         lastWrittenToken != null &&
-        !wasLastWrittenNewLine() &&
-        needsSpaceBetween(lastWrittenToken, token)
+        needsSpaceBetween(lastWrittenToken, token) &&
+        !wasLastWrittenNewLine()
       ) {
         result += " ";
       }

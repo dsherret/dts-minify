@@ -227,6 +227,16 @@ Deno.test("should handle ASI with multiline comments and jsdocs", () => {
     "export interface T{a:string/** trailing */\nreadonly b:number}",
     { keepJsDocs: true },
   );
+  doTest(
+    "\n/** a *//** b */\nexport type A = 1;",
+    "/** a *//** b */export type A=1;",
+    { keepJsDocs: true },
+  );
+  doTest(
+    '/// <reference lib="none" />\n\n/** a */ /** b */\nexport type A = 1;',
+    '/// <reference lib="none" />\n/** a *//** b */export type A=1;',
+    { keepJsDocs: true },
+  );
 });
 
 Deno.test("should preserve template literal types with substitutions", () => {
