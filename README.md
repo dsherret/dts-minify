@@ -81,3 +81,40 @@ declare class MyClass{
  * Some description.
  */doSomething(value:number):number;}
 ```
+
+## CLI
+
+Deno:
+
+```sh
+# run directly
+deno run -RW jsr:@david/dts-minify/cli -w path/to/file.d.ts
+
+# or install globally
+deno install -g -RW -n dts-minify jsr:@david/dts-minify/cli
+```
+
+Node (requires `typescript` to be installed):
+
+```sh
+npx dts-minify path/to/file.d.ts
+```
+
+### CLI Usage
+
+```sh
+# minify a file to stdout
+dts-minify input.d.ts
+
+# minify stdin to stdout
+dts-minify < input.d.ts
+
+# minify to an output file
+dts-minify input.d.ts -o output.d.ts
+
+# overwrite one or more files in place
+dts-minify -w file1.d.ts file2.d.ts
+
+# keep JSDoc comments
+dts-minify --keep-jsdocs -w file1.d.ts
+```
